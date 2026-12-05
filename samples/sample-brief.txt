@@ -1,0 +1,7 @@
+We need a modern e-commerce store for a specialty coffee brand. It should have product listings with variants, search and filters, customer accounts, a cart and a Stripe checkout flow. We also need an admin panel where our team can edit products, orders and content without developer help.
+
+Brand assets and product photography are ready. Copy is partly written and we will finish it during the project. We want the site to be mobile-first, fast, accessible and SEO friendly. Basic analytics for sales and traffic should be included.
+
+Target launch is 10 weeks from kickoff. Budget is around £8,000 but flexible for the right delivery partner. Success means a smooth checkout, fewer abandoned carts and the ability for our team to run promotions without support.
+
+Open questions we can discuss: subscription products later, shipping zones, and whether reviews should be built in now.

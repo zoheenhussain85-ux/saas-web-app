@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="QuoteCraft — AI-assisted project scope analysis, milestone planning and client proposal generator for freelancers and agencies.">
+  <title>QuoteCraft — Scope, Price &amp; Pitch in One Workspace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>
+        </span>
+        <span class="brand-text"><strong>QuoteCraft</strong><small>Scope · Price · Pitch</small></span>
+      </div>
+
+      <div class="topbar-center">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="engine-status">Fallback engine ready</span>
+        <span class="topbar-sep">·</span>
+        <span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to analyse</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="history-toggle" type="button" aria-expanded="false" aria-controls="history-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          History <span class="count-pill" id="history-count">0</span>
+        </button>
+        <span class="session-badge" title="API keys are kept in sessionStorage only">Session-only keys</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- ============ LEFT: INPUT & CONTROLS ============ -->
+      <section class="panel panel-input" aria-labelledby="input-heading">
+        <div class="panel-head">
+          <div>
+            <p class="step-label">Step 01</p>
+            <h1 id="input-heading">Project brief <span class="head-accent">&amp; controls</span></h1>
+          </div>
+          <span class="status-chip" id="edit-banner" hidden>Editing saved project · <button type="button" id="cancel-edit">Cancel</button></span>
+        </div>
+
+        <div class="panel-scroll">
+          <div class="field-group">
+            <label for="brief">Client job description <span class="required">required</span></label>
+            <div class="textarea-wrap">
+              <textarea id="brief" rows="12" spellcheck="true" placeholder="Paste the client's brief here… e.g. 'We need a modern e-commerce store with Stripe payments, product filters, an admin panel and a loyalty programme. Launch by November…'"></textarea>
+              <span class="textarea-grow" aria-hidden="true"></span>
+            </div>
+            <div class="field-foot">
+              <span id="brief-stats">0 words · 0 characters</span>
+              <span class="limit-note">Auto-truncated at 60,000 chars</span>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group">
+              <label for="project-type">Project type</label>
+              <div class="select-wrap">
+                <select id="project-type">
+                  <option value="website">Custom Website</option>
+                  <option value="ecommerce">E-Commerce</option>
+                  <option value="ai">AI Integration</option>
+                  <option value="automation">Data Automation</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="complexity">Complexity level</label>
+              <div class="select-wrap">
+                <select id="complexity">
+                  <option value="mvp">MVP / Basic</option>
+                  <option value="standard" selected>Standard</option>
+                  <option value="enterprise">Enterprise</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="currency">Currency</label>
+              <div class="select-wrap">
+                <select id="currency">
+                  <option value="GBP" selected>£ GBP</option>
+                  <option value="USD">$ USD</option>
+                  <option value="PKR">₨ PKR</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="rate">Hourly rate</label>
+              <div class="input-prefix"><span id="currency-symbol">£</span><input id="rate" type="number" min="0" step="1" inputmode="decimal" value="75"></div>
+            </div>
+          </div>
+
+          <div class="engine-card">
+            <div class="engine-head">
+              <div>
+                <p class="step-label">Analysis engine</p>
+                <h2>Choose your intelligence</h2>
+              </div>
+              <div class="segmented" role="radiogroup" aria-label="Analysis mode">
+                <label><input type="radio" name="analysis-mode" id="mode-fallback" value="rules" checked><span>Fallback</span></label>
+                <label><input type="radio" name="analysis-mode" id="mode-ai" value="ai"><span>Live AI</span></label>
+              </div>
+            </div>
+
+            <div class="engine-fallback-note" id="fallback-note">
+              <span class="note-icon" aria-hidden="true">✓</span>
+              <div><strong>Rule-based engine active.</strong> Keywords, complexity and brief depth drive the estimate. No key, no network — 100% functional offline.</div>
+            </div>
+
+            <div class="ai-settings is-hidden" id="ai-settings">
+              <div class="field-grid">
+                <div class="field-group">
+                  <label for="ai-provider">Provider</label>
+                  <div class="select-wrap"><select id="ai-provider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></div>
+                </div>
+                <div class="field-group">
+                  <label for="ai-model">Model</label>
+                  <div class="select-wrap"><select id="ai-model"></select></div>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="api-key">API key <span class="required">session only</span></label>
+                <div class="input-with-action">
+                  <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-… or AIza…">
+                  <button type="button" id="toggle-key" aria-label="Show API key">Show</button>
+                  <button type="button" id="clear-key" aria-label="Clear API key">Clear</button>
+                </div>
+                <div class="field-foot"><span id="ai-status">No key stored yet.</span><span id="key-provider-hint">sk-… · stored in sessionStorage only</span></div>
+              </div>
+              <p class="cors-note">Direct browser calls may be blocked by provider CORS. If so, the app shows a clear error — switch to Fallback or use a local proxy.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary btn-run" id="analyze-btn" type="button">
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span id="analyze-btn-label">Analyse project</span>
+            <kbd>⌘/Ctrl + ↵</kbd>
+          </button>
+          <button class="btn btn-ghost" id="clear-btn" type="button">Clear</button>
+        </div>
+      </section>
+
+      <!-- ============ RIGHT: LIVE OUTPUT ============ -->
+      <section class="panel panel-output" aria-labelledby="output-heading">
+        <div class="panel-head output-head">
+          <div>
+            <p class="step-label">Step 02</p>
+            <h2 id="output-heading">Live workspace <span class="head-accent">/ deliverables</span></h2>
+          </div>
+          <div class="quote-chip"><span>Estimated quote</span><strong id="stat-cost-top">£0</strong></div>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat"><span>Effort</span><strong id="stat-hours">—</strong></div>
+          <div class="stat"><span>Phases</span><strong id="stat-phases">—</strong></div>
+          <div class="stat"><span>Confidence</span><strong id="stat-confidence">—</strong></div>
+          <div class="stat"><span>Source</span><strong id="source-badge" class="source-badge">—</strong></div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Analysis output">
+          <button class="tab is-active" type="button" role="tab" data-tab="scope" aria-selected="true" aria-controls="panel-scope"><span class="tab-index">01</span> Scope &amp; Risk</button>
+          <button class="tab" type="button" role="tab" data-tab="milestones" aria-selected="false" aria-controls="panel-milestones"><span class="tab-index">02</span> Milestones &amp; Cost</button>
+          <button class="tab" type="button" role="tab" data-tab="proposal" aria-selected="false" aria-controls="panel-proposal"><span class="tab-index">03</span> Proposal</button>
+        </div>
+
+        <div class="output-body">
+          <div class="empty-state" id="output-empty">
+            <div class="empty-visual" aria-hidden="true">
+              <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>
+            </div>
+            <h3>Your workspace is ready</h3>
+            <p>Paste a client brief, tune the controls, then hit <strong>Analyse project</strong>. Scope, risks, milestones and a ready-to-send proposal appear here instantly.</p>
+            <div class="empty-pills"><span>No signup</span><span>No API key needed</span><span>Export to PDF &amp; MD</span></div>
+          </div>
+
+          <div class="tab-panels is-hidden" id="tab-panels">
+            <div class="tab-panel is-active" id="panel-scope" role="tabpanel">
+              <div class="content-card summary-card">
+                <div class="card-label"><span class="dot dot-indigo"></span> Executive summary</div>
+                <p id="summary-text"></p>
+              </div>
+              <div class="scope-grid">
+                <div class="content-card">
+                  <div class="card-label"><span class="dot dot-rose"></span> Hidden risks <span class="card-count" id="risk-count">0</span></div>
+                  <div class="risk-list" id="risk-list"></div>
+                </div>
+                <div class="content-card">
+                  <div class="card-label"><span class="dot dot-amber"></span> Ask your client <span class="card-count" id="question-count">0</span></div>
+                  <ol class="question-list" id="question-list"></ol>
+                </div>
+              </div>
+              <div class="content-card assumptions-card">
+                <div class="card-label"><span class="dot dot-teal"></span> Guardrail assumptions</div>
+                <div class="assumption-list" id="assumption-list"></div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="panel-milestones" role="tabpanel">
+              <div class="table-toolbar">
+                <div><strong>Phase-by-phase estimate</strong><span>Edit phase names, hours and deliverables — totals recalculate live.</span></div>
+                <button class="btn btn-mini" type="button" id="add-phase">+ Add phase</button>
+              </div>
+              <div class="table-scroll">
+                <table class="milestone-table">
+                  <thead><tr><th>#</th><th>Phase &amp; deliverables</th><th class="num">Hours</th><th class="num">Rate</th><th class="num">Amount</th><th></th></tr></thead>
+                  <tbody id="milestone-body"></tbody>
+                  <tfoot><tr><td colspan="2"><strong>Total estimate</strong></td><td class="num"><strong id="total-hours">—</strong></td><td class="num">—</td><td class="num"><strong id="total-cost">£0</strong></td><td></td></tr></tfoot>
+                </table>
+              </div>
+              <p class="table-hint">Tip: lower the hourly rate on the left to instantly model a friendlier quote.</p>
+            </div>
+
+            <div class="tab-panel" id="panel-proposal" role="tabpanel">
+              <div class="proposal-meta">
+                <label>Client name<input type="text" id="client-name" placeholder="[Client Name]"></label>
+                <label>Prepared by<input type="text" id="prepared-by" placeholder="[Your Name / Agency]"></label>
+                <label>Valid until<input type="text" id="valid-until" placeholder="14 days from issue"></label>
+              </div>
+              <div class="editor-head"><span>Editable draft · Markdown supported</span><button class="btn btn-mini" type="button" id="copy-proposal">Copy proposal</button></div>
+              <textarea id="proposal-editor" class="proposal-editor" spellcheck="true"></textarea>
+              <p class="table-hint">Edit freely — your saved project and PDF/Markdown exports use this exact text.</p>
+            </div>
+          </div>
+
+          <div class="loading-overlay is-hidden" id="loading-overlay">
+            <div class="loader-card"><span class="loader" aria-hidden="true"></span><strong id="loading-title">Analysing brief…</strong><span id="loading-sub">Extracting scope signals and building milestones</span></div>
+          </div>
+        </div>
+
+        <div class="export-bar">
+          <button class="btn btn-primary" id="save-btn" type="button" disabled>Save project</button>
+          <div class="export-spacer"></div>
+          <button class="btn btn-outline" id="export-pdf" type="button" disabled>Print / PDF</button>
+          <button class="btn btn-outline" id="export-md" type="button" disabled>Markdown</button>
+          <button class="btn btn-outline" id="export-json" type="button" disabled>JSON</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ HISTORY DRAWER ============ -->
+  <div class="drawer-backdrop is-hidden" id="drawer-backdrop"></div>
+  <aside class="history-drawer" id="history-drawer" aria-hidden="true" aria-label="Project history">
+    <div class="drawer-head"><div><p class="step-label">Library</p><h2>Saved projects</h2></div><button class="icon-btn" id="history-close" type="button" aria-label="Close history">✕</button></div>
+    <div class="drawer-body">
+      <div class="history-empty" id="history-empty"><span aria-hidden="true">◷</span><strong>Nothing saved yet</strong><p>Analysed projects appear here so you can revisit, edit or export them later.</p></div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+    <div class="drawer-foot"><span>Stored locally in your browser</span><button class="btn btn-mini btn-danger" id="delete-all" type="button">Delete all</button></div>
+  </aside>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  <div id="print-root" aria-hidden="true"></div>
+
+  <script type="module" src="src/ui.js"></script>
+</body>
+</html>
